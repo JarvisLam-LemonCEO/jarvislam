@@ -146,13 +146,78 @@ const projects = [
     tags: ['PHP', 'MySQL', 'HTML'],
     details: ['Built using HTML, PHP, MySQL, and XAMPP', 'Managed issues through consistent team communication'],
     links: [{label:'Code', url:'https://github.com/JarvisLam-LemonCEO/cmpe138car-rental', icon:'fa-brands fa-github'}]
+  },
+  {
+    title: 'MasterHeiAI — Personal AI Assistant',
+    summary: 'A privacy-focused personal AI workspace with local model inference, conversational tools, and organized chat history and projects.',
+    image: 'MasterHeiAI.webp',
+    tags: ['AI', 'LLMs', 'LM Studio', 'Local Inference'],
+    details: [
+      'Conversational interface powered by locally hosted AI models through LM Studio',
+      'Model selection, conversation search, folders, and project organization',
+      'Cantonese interface with file and image attachment controls and light/dark appearance support'
+    ],
+    links: [{label:'Code', url:'https://github.com/JarvisLam-LemonCEO/MasterHeiAI', icon:'fa-brands fa-github'}]
+  },
+  {
+    title: 'AeroStay — Vacation Rental Platform',
+    summary: 'End-to-end vacation rental booking and management platform with customer, host, and administrator workflows, REST APIs, and AWS deployment.',
+    image: 'AeroStay.webp',
+    tags: ['React', 'FastAPI', 'PostgreSQL', 'Docker', 'AWS'],
+    details: [
+      'Vacation rental discovery, availability search, and booking workflows for customers',
+      'Property listing and reservation management for hosts, with administrative oversight',
+      'React frontend, Python/FastAPI JSON APIs, PostgreSQL database, and AWS cloud deployment'
+    ],
+    showAllLinks: true,
+    links: [{label:'Code', url:'https://github.com/JarvisLam-LemonCEO/AeroStay', icon:'fa-brands fa-github'}, {label:'Demo', url:'https://youtu.be/GTxbyn1LOCo', icon:'fa-solid fa-play'}]
   }
 ];
 const featuredConfig=[{index:14,theme:'dark',label:'Interactive game · React'},{index:0,theme:'cool',label:'Real-time transit · Hong Kong'},{index:1,theme:'dark',label:'Developer tooling · Python 3.14'},{index:4,theme:'cool',label:'AI media platform'},{index:5,theme:'dark',label:'Distributed AI infrastructure'},{index:6,theme:'warm',label:'Native iOS app'}];
 const featuredIndexes=new Set(featuredConfig.map(x=>x.index));
 const featuredContainer=document.getElementById('featuredProjects'),projectGrid=document.getElementById('projectGrid'),modal=document.getElementById('projectModal'),modalClose=document.getElementById('modalClose'),modalMedia=document.getElementById('modalMedia');
 function renderFeatured(){featuredConfig.forEach(({index,theme,label})=>{const p=projects[index],primary=p.links[p.links.length-1]||p.links[0],el=document.createElement('article');el.className=`feature-project ${theme}`;el.innerHTML=`<div class="feature-copy reveal"><p class="kicker">${label}</p><h3>${p.title}</h3><p class="summary">${p.summary}</p><p class="feature-tags">${p.tags.join(' · ')}</p><div class="feature-actions"><button class="text-link" type="button" data-project="${index}">Learn more ›</button>${primary?`<a class="text-link" href="${primary.url}" target="_blank" rel="noopener">${primary.label} ↗</a>`:''}</div></div><div class="feature-media reveal">${p.image?`<img src="${p.image}" alt="${p.title} project interface" loading="lazy">`:`<div class="project-fallback">${p.title[0]}</div>`}</div>`;featuredContainer.appendChild(el)})}
-function renderGrid(){projects.forEach((p,index)=>{if(featuredIndexes.has(index))return;const first=p.links[0],el=document.createElement('article');el.className='project-card reveal';el.innerHTML=`<div class="project-card-copy"><p class="kicker">${p.tags[0]||'Project'}</p><h3>${p.title}</h3><p>${p.summary}</p><div class="mini-tags">${p.tags.join(' · ')}</div><div class="card-actions"><button type="button" data-project="${index}">Details ›</button>${first?`<a href="${first.url}" target="_blank" rel="noopener">${first.label} ↗</a>`:''}</div></div><div class="project-card-media">${p.image?`<img src="${p.image}" alt="${p.title} project preview" loading="lazy">`:`<div class="project-fallback">${p.title[0]}</div>`}</div>`;projectGrid.appendChild(el)})}
+// Keep the featured order unchanged and show the newest projects first in the grid.
+const initialProjectCount = 4;
+const projectGridToggle = document.getElementById('projectGridToggle');
+let projectsExpanded = false;
+
+function renderGrid() {
+  const priority = ['MasterHeiAI — Personal AI Assistant', 'AeroStay — Vacation Rental Platform'];
+  const gridProjects = projects.map((p, index) => ({p, index}))
+    .filter(({index}) => !featuredIndexes.has(index));
+  const rank = p => {
+    const position = priority.indexOf(p.title);
+    return position === -1 ? priority.length : position;
+  };
+  gridProjects.sort((a, b) => rank(a.p) - rank(b.p) || a.index - b.index);
+  gridProjects.forEach(({p, index}) => {
+    const links = p.showAllLinks ? p.links : p.links.slice(0, 1);
+    const el = document.createElement('article');
+    el.className = 'project-card reveal';
+    el.innerHTML = `<div class="project-card-copy"><p class="kicker">${p.tags[0] || 'Project'}</p><h3>${p.title}</h3><p>${p.summary}</p><div class="mini-tags">${p.tags.join(' · ')}</div><div class="card-actions"><button type="button" data-project="${index}">Details ›</button>${links.map(link => `<a href="${link.url}" target="_blank" rel="noopener">${link.label} ↗</a>`).join('')}</div></div><div class="project-card-media">${p.image ? `<img src="${p.image}" alt="${p.title} project preview" loading="lazy">` : `<div class="project-fallback">${p.title[0]}</div>`}</div>`;
+    projectGrid.appendChild(el);
+  });
+  updateProjectGrid();
+}
+
+function updateProjectGrid() {
+  const cards = Array.from(projectGrid.children);
+  cards.forEach((card, index) => {
+    card.hidden = !projectsExpanded && index >= initialProjectCount;
+  });
+  const remaining = Math.max(0, cards.length - initialProjectCount);
+  projectGridToggle.hidden = remaining === 0;
+  projectGridToggle.setAttribute('aria-expanded', String(projectsExpanded));
+  projectGridToggle.textContent = projectsExpanded ? 'Show less projects ↑' : `Show more projects (${remaining}) ↓`;
+}
+
+projectGridToggle.addEventListener('click', () => {
+  projectsExpanded = !projectsExpanded;
+  updateProjectGrid();
+  if (!projectsExpanded) projectGridToggle.scrollIntoView({block: 'nearest', behavior: 'instant'});
+});
+
 function openProject(index){const p=projects[index];document.getElementById('modalTitle').textContent=p.title;document.getElementById('modalSummary').textContent=p.summary;document.getElementById('modalTags').textContent=p.tags.join(' · ');document.getElementById('modalDetails').innerHTML=p.details.map(x=>`<li>${x}</li>`).join('');document.getElementById('modalLinks').innerHTML=p.links.map(x=>`<a href="${x.url}" target="_blank" rel="noopener">${x.label} ↗</a>`).join('');modalMedia.innerHTML=p.image?`<img src="${p.image}" alt="${p.title} project preview">`:'';modal.showModal();document.body.classList.add('modal-open')}
 renderFeatured();renderGrid();document.addEventListener('click',e=>{const t=e.target.closest('[data-project]');if(t)openProject(Number(t.dataset.project))});modalClose.addEventListener('click',()=>modal.close());modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});modal.addEventListener('close',()=>document.body.classList.remove('modal-open'));document.getElementById('year').textContent=new Date().getFullYear();
 const navToggle=document.getElementById('navToggle'),navLinks=document.getElementById('navLinks');function closeNav(){navLinks.classList.remove('open');navToggle.classList.remove('active');navToggle.setAttribute('aria-expanded','false');navToggle.setAttribute('aria-label','Open navigation')}navToggle.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');navToggle.classList.toggle('active',open);navToggle.setAttribute('aria-expanded',String(open));navToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeNav));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});window.addEventListener('resize',()=>{if(window.innerWidth>720)closeNav()});

@@ -422,3 +422,31 @@ html[data-theme="dark"] .project-card:hover .project-card-media {
     margin: 0 16px 16px;
   }
 }
+
+
+/* More Projects: reuse the existing pill style and theme colors. */
+.project-grid > .project-card[hidden],
+.project-grid-toggle[hidden] {
+  display: none;
+}
+
+.project-grid-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+}
+
+.project-grid-toggle {
+  border: 0;
+  cursor: pointer;
+}
+
+.project-grid-toggle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-grid-toggle { transition: none; }
+  .project-grid-toggle:hover { transform: none; }
+}

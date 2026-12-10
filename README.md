@@ -14,7 +14,12 @@ The portfolio currently highlights projects including:
 
 ## Additional Projects
 
-The broader project grid also includes **Face Fighter**, a responsive React boxing mini-game with custom face upload/alignment, desktop and mobile controls, randomized visual damage effects, Classic Mode, and a configurable Time Limit endurance mode.
+The More Projects grid initially displays four projects. Use **Show more projects** to expand the full collection, or **Show less projects** to collapse it again.
+
+- **MasterHeiAI** — Personal AI assistant using locally hosted models through LM Studio. [GitHub](https://github.com/JarvisLam-LemonCEO/MasterHeiAI)
+- **AeroStay** — Vacation rental booking and management platform. [GitHub](https://github.com/JarvisLam-LemonCEO/AeroStay) · [Demo](https://youtu.be/GTxbyn1LOCo)
+
+Both new projects appear first in the More Projects grid. The existing selected work and other project cards remain available.
 
 ## Technology
 
